@@ -1,0 +1,170 @@
+
+import csv
+import shutil
+from pathlib import Path
+
+# Create main project directory
+folder = Path("file_handling_workspace")
+archive = folder / "archive"
+
+folder.mkdir(exist_ok=True)
+archive.mkdir(exist_ok=True)
+
+
+# Function to find an unused filename
+def get_unique_path(path):
+    new_path = path
+    count = 1
+
+    while new_path.exists():
+        new_path = path.with_name(
+            f"{path.stem}_{count}{path.suffix}"
+        )
+        count += 1
+
+    return new_path
+
+
+# 1. Write and read a TXT file
+def text_file_handling():
+    try:
+        file_path = folder / "student.txt"
+
+        with open(file_path, "w", encoding="utf-8") as file:
+            file.write("Python File Handling Project\n")
+            file.write("Name: Saugata Maiti\n")
+            file.write("Department: CSE AIML\n")
+
+        print("TXT file created successfully.")
+
+        with open(file_path, "r", encoding="utf-8") as file:
+            print("\nTXT File Content:")
+            print(file.read())
+
+    except OSError as error:
+        print("TXT file error:", error)
+
+
+# 2. Write and read a CSV file
+def csv_file_handling():
+    try:
+        file_path = folder / "students.csv"
+
+        with open(file_path, "w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+
+            writer.writerow(["Name", "Department", "Year"])
+            writer.writerow(["Rahul", "CSE", 2])
+            writer.writerow(["Priya", "AIML", 2])
+            writer.writerow(["Amit", "ECE", 2])
+
+        print("CSV file created successfully.")
+
+        print("\nCSV File Content:")
+
+        with open(file_path, "r", newline="", encoding="utf-8") as file:
+            reader = csv.reader(file)
+
+            for row in reader:
+                print(row)
+
+    except OSError as error:
+        print("CSV file error:", error)
+
+
+# 3. Rename a file
+def rename_file():
+    try:
+        old_file = folder / "old_name.txt"
+
+        with open(old_file, "w", encoding="utf-8") as file:
+            file.write("This file demonstrates renaming.")
+
+        new_file = get_unique_path(folder / "renamed_file.txt")
+
+        old_file.rename(new_file)
+
+        print("\nFile renamed successfully:", new_file.name)
+
+        return new_file
+
+    except OSError as error:
+        print("Rename error:", error)
+        return None
+
+
+# 4. Move a file
+def move_file(file_path):
+    if file_path is None:
+        print("Move skipped because rename failed.")
+        return None
+
+    try:
+        destination = get_unique_path(
+            archive / file_path.name
+        )
+
+        shutil.move(str(file_path), str(destination))
+
+        print("File moved successfully:", destination.name)
+
+        return destination
+
+    except OSError as error:
+        print("Move error:", error)
+        return None
+
+
+# 5. Delete a temporary file
+def delete_file():
+    try:
+        temp_file = folder / "temporary.txt"
+
+        with open(temp_file, "w", encoding="utf-8") as file:
+            file.write("Temporary file for deletion.")
+
+        temp_file.unlink()
+
+        print("Temporary file deleted successfully.")
+
+    except OSError as error:
+        print("Delete error:", error)
+
+
+# 6. Exception handling demonstration
+def exception_handling():
+    try:
+        missing_file = folder / "missing.txt"
+
+        with open(missing_file, "r", encoding="utf-8") as file:
+            print(file.read())
+
+    except FileNotFoundError:
+        print("Error handled: File not found.")
+
+    except PermissionError:
+        print("Error handled: Permission denied.")
+
+    except OSError as error:
+        print("Unexpected file error:", error)
+
+
+# Main function
+def main():
+    print("===== PYTHON FILE HANDLING & AUTOMATION =====\n")
+
+    text_file_handling()
+    csv_file_handling()
+
+    renamed = rename_file()
+    move_file(renamed)
+
+    delete_file()
+    exception_handling()
+
+    print("\n===== PROJECT COMPLETED SUCCESSFULLY =====")
+
+
+# Execute the main function
+if __name__ == "__main__":
+    main()
